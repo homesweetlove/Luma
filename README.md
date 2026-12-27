@@ -1,272 +1,86 @@
 <div align="center">
 
-# ✦ Luma
+# Luma
 
-### Your browser. Your space. Your AI.
+**A Windows x64 browser built with WinUI 3 and WebView2 that runs local automation only after a foreground check and human approval, then hands AI work to a visible Gemini or Claude tab.**
 
-**A lightweight personal Windows browser with a soft glass home, local automation, and visible AI handoffs.**
+[![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white)](src/Luma/Luma.csproj)
+[![WinUI 3](https://img.shields.io/badge/WinUI%203-5C2D91?style=flat-square&logo=windows&logoColor=white)](src/Luma/Luma.csproj)
+[![WebView2](https://img.shields.io/badge/WebView2-0078D4?style=flat-square&logo=microsoftedge&logoColor=white)](src/Luma/Luma.csproj)
+[![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square&logo=windows&logoColor=white)](#build--quickstart)
+[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white)](src/Luma/Luma.csproj)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![Windows Build](https://img.shields.io/github/actions/workflow/status/homesweetlove/Luma/build.yml?branch=main&style=flat-square)](https://github.com/homesweetlove/Luma/actions/workflows/build.yml)
 
-<br />
-
-[![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#build)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](#tech)
-[![WinUI 3](https://img.shields.io/badge/WinUI-3-5E5CE6?style=for-the-badge)](#tech)
-[![WebView2](https://img.shields.io/badge/WebView2-Edge-0A84FF?style=for-the-badge&logo=microsoftedge&logoColor=white)](#tech)
-
-[한국어](README.ko.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [Glass Home & Agent](docs/HOME_AND_AGENT.md)
-
-<br />
-
-**Browse normally · automate the repetitive parts · keep the person in control**
+[한국어](README.ko.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [Glass Home & Agent](docs/HOME_AND_AGENT.md) · [Case study](docs/ENGINEERING_CASE_STUDY.md)
 
 </div>
 
----
-
 > [!NOTE]
-> **Development preview — source code only.** No signed Windows installer or stable release is available yet. Build on Windows x64 using the steps below, and test with non-sensitive data before using local automation or the Vault on real accounts. Actual-device compatibility and 8 GB performance are still being verified.
+> **Development preview — source only.** There is no signed installer or stable release. Build on Windows x64 with the commands below, and try automation and the Vault with non-sensitive data first. Real-device compatibility and 8 GB performance are still unverified.
 
-## A browser first
-
-Luma is not an AI chat page pretending to be a browser. It is a WinUI 3 + WebView2 browser for personal Windows use, with bounded local automation layered on top.
-
-The design target is a **13th-generation Intel Core i5 with 8 GB RAM**. Luma does not keep a large local model resident and does not bundle a second Chromium runtime.
-
-```text
-You
- │
- ▼
-Luma
- ├─ WebView2 browsing
- ├─ Glass Home
- ├─ DOM snapshots
- ├─ semantic macros
- ├─ Foreground Watch
- ├─ typed local Vault
- └─ visible Claude / Gemini handoff
-```
-
----
-
-## Engineering case study
-
-Luma is an experiment in **bounded browser automation under resource and trust constraints**, rather than an autonomous assistant claiming to complete every workflow.
-
-- **Problem:** how can untrusted webpages and external AI suggestions be observed without giving them native execution authority?
-- **Decision:** execute validated macro steps only in the selected, OS-foreground tab; recheck document identity after click approval, and never blindly retry an effect after dispatch.
-- **Trade-off:** this design favors user control and failure containment over unattended operation. No Codex/MCP remote-control server or autonomous mail/reservation integration is currently provided.
-- **Validation boundary:** the repository contains a Windows CI workflow and behavioral/DOM test suites, but browser performance on the 8 GB target and broad real-site compatibility are not published benchmarks.
-
-**[Read the engineering case study](docs/ENGINEERING_CASE_STUDY.md)** · [한국어](docs/ENGINEERING_CASE_STUDY.ko.md) · [Security and limitations](docs/SECURITY.md)
-
----
-
-## 🫧 Glass Home
-
-New tabs now open a local Luma dashboard instead of a plain Google page.
-
-The home surface uses soft glass cards, rounded geometry, static gradient light, restrained blur and short motion. It stays local at `https://luma.local/home.html`; it does **not** load news, weather, ads, analytics or remote JavaScript.
-
-| Widget | What it does |
-|---|---|
-| ⭐ Favorites | Editable shortcuts stored in the WebView2 profile |
-| ⚡ Quick actions | Search, record, watch, Vault, agent panel |
-| 🕘 Recent | Recent site origins from the local SQLite audit log |
-| 📝 Quick note | A small local note stored in the Home origin |
-| ◉ Automation | Shows macro/watch state and offers a stop action |
-| 🕒 Today | Local greeting, date and time |
-
-The home page is deliberately a **browser workspace**, not a portal homepage.
-
----
-
-## What works today
-
-<table>
-<tr><td width="50%" valign="top">
-
-### 🌐 Browsing
-
-- persistent WebView2 profile
-- multiple tabs
-- address/search bar
-- back / forward / reload / home
-- popup-to-tab handling
-- inactive-tab memory reduction
-
-</td><td width="50%" valign="top">
-
-### ⚙️ Local automation
-
-- structured DOM snapshot
-- click/navigation recording
-- validated JSON macros
-- `navigate`, `click`, `input`, `wait`
-- `retry`, `if`, `loop`
-- cancellation and execution budgets
-
-</td></tr>
-<tr><td valign="top">
-
-### 👁 Foreground Watch
-
-- exact visible text matching
-- 3-second checks
-- bounded schedule
-- original tab/origin binding
-- optional confirmed click
-- optional follow-up macro replay
-
-</td><td valign="top">
-
-### 🔐 Local privacy
-
-- DPAPI-protected typed Vault
-- optional Windows Credential Manager for login secrets
-- safe local form fill
-- SQLite audit log
-- full PAN/CVV/PIN intentionally unsupported
-
-</td></tr>
-</table>
-
----
-
-> **Macro privacy update:** recording skips navigation URLs that contain query strings, fragments or embedded credentials. Plaintext JSON export and local save now refuse input-value steps (including nested steps) and unsafe navigation URLs. Imported macros can still contain private values in memory, and previously saved files are not changed automatically. See [Security](docs/SECURITY.md).
-
-## Saved macros, visual editor and AI planning
-
-- **Saved macros:** Open **Saved macros** in the Agent panel to name and save the current validated program or load an existing one from `%LOCALAPPDATA%\Luma\Macros`. They are local plaintext presets, not cloud-synced or encrypted; input values and unsafe navigation URLs cannot be saved.
-- **Visual editor:** Open **Visual editor** to add, reorder or remove steps, edit selectors/conditions/timeouts, and create nested `if`/`else`, `loop` and `retry` blocks. Changes stay in a separate working copy until **Apply macro** validates the entire program. Discard leaves the active macro unchanged.
-- **AI macro plan:** Describe an action in **AI MACRO PLAN**, choose Gemini or Claude, review the sanitized prompt and manually send it in the visible provider tab. Select only its JSON response, click **Review selected AI plan**, inspect the validated steps, and explicitly **Load for editing**. **Replay is a separate action**; clicks still require native approval.
-
-This is a visible, user-reviewed AI handoff, **not** automatic model/API integration or unsupervised browsing. AI plans reject input steps, credential-bearing URLs, unsupported actions and self-healing. Unknown CSS selectors must be corrected in the editor before replay. The source-only preview has no signed Windows installer yet.
-
-## Human-first automation
-
-Luma does not treat model output as permission.
-
-```text
-Observe
-  ↓
-Validate exact DOM target
-  ↓
-Check selected foreground tab
-  ↓
-Ask for click approval when required
-  ↓
-Revalidate document + target
-  ↓
-Dispatch once
-```
-
-Macro execution keeps hard limits on time, operation count, nesting, retries and selector ambiguity. Sensitive inputs are refused. A dispatched effect is never blindly retried.
-
----
-
-## 🤖 Agent-ready, not agent-owned
-
-Luma now contains a small transport-agnostic `AgentBrowserFacade` inspired by the useful part of dedicated agent browsers: **compose several browser operations into one validated run instead of burning tokens on endless tiny tool calls**.
-
-The preview contract includes:
-
-```text
-SnapshotAsync()
-NavigateAsync(url)
-ClickAsync(selector)
-FillAsync(selector, value)
-WaitAsync(selector, condition)
-ExecuteBatchAsync(steps)
-```
-
-Important: this is currently an **internal integration surface**, not an exposed localhost/MCP remote-control server. External agents cannot silently take over Luma just because the facade exists.
-
-Any future Codex/Claude/MCP adapter must reuse the same foreground gate, DOM validation, click approval and cancellation rules.
-
-See [`skills/luma-browser/SKILL.md`](skills/luma-browser/SKILL.md) and [Glass Home & Agent](docs/HOME_AND_AGENT.md).
-
----
-
-## Visible AI handoff
-
-Claude and Gemini delegation stays deliberately visible:
-
-```text
-bounded task
-   ↓
-privacy preparation
-   ↓
-user review
-   ↓
-visible provider tab
-   ↓
-manual paste / send
-   ↓
-selected reply imported as untrusted text
-```
-
-Luma does not automatically attach cookies, Vault content, hidden page context or a full conversation to a provider.
-
----
-
-## Local Vault
-
-The typed Vault supports:
-
-- **Login** — exact HTTPS origin, username, protected password
-- **Address** — name, address, region, postal code, email, phone
-- **Payment metadata** — brand, last four, holder and expiry only
-
-Luma intentionally has no fields for a full card number, CVV/CVC or PIN. Fill never submits a form and authentication remains manual.
-
----
+Luma is a personal browser first. WebView2 hosts the pages; local macros, Foreground Watch, and a typed Vault sit behind native checks. External AI stays a reviewed, visible handoff. Model text never becomes execution authority.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    U[You] --> UI[WinUI 3 shell]
-    UI --> H[Glass Home]
-    UI --> W[WebView2]
-    W --> S[Snapshot]
-    W --> M[MacroRuntime]
-    W --> F[Foreground Watch]
-    M --> G[Foreground + document gate]
-    F --> G
-    G --> A[Approval]
-    A --> W
-    UI --> V[DPAPI / Credential Manager Vault]
-    UI --> D[SQLite audit]
-    X[Future Codex / Claude / MCP adapter] --> B[AgentBrowserFacade]
-    B --> M
-    B --> S
+    UI["Browser UI<br/>WinUI 3 + WebView2"] --> Engine["Local Automation Engine"]
+    Engine --> Gate["Approval Gate"]
+    Gate --> Handoff["AI Task Handoff"]
 ```
 
----
+| Stage | What actually runs |
+| --- | --- |
+| Browser UI | Native WinUI 3 shell, tabs, Glass Home at `https://luma.local/home.html`, persistent WebView2 profile |
+| Local Automation Engine | DOM snapshots, click/navigation recording, validated JSON macros, visual editor, named local library, Foreground Watch |
+| Approval Gate | OS-foreground window, selected tab, document identity, native click confirmation, recheck before dispatch |
+| AI Task Handoff | Privacy-filtered prompt, native review, visible Gemini/Claude tab, manual paste/send, selected reply treated as untrusted text |
 
-## Tech
+`AgentBrowserFacade` is an internal composition surface for a future adapter. It does not open a localhost, MCP, or other remote-control endpoint.
 
-| Layer | Technology |
-|---|---|
-| UI | WinUI 3 / Windows App SDK |
-| Runtime | .NET 8 |
-| Browser | Microsoft Edge WebView2 |
-| Local database | SQLite |
-| Secret protection | Windows DPAPI / Credential Manager |
-| Automation | DOM JavaScript bridge + bounded C# runtime |
-| CI | GitHub Actions on `windows-latest` |
-| DOM regression tests | Node.js 22 |
+## Key Capabilities
 
----
+**Browsing.** Multiple tabs, address/search bar, back/forward/reload/home, popup-to-tab handling, and best-effort inactive-tab memory reduction. New tabs and Home open the local Glass Home dashboard after startup. Search still uses Google.
 
-## Build
+**Glass Home.** Local widgets for favorites, quick actions, recent origins from the SQLite audit log, a local note, automation status, and the clock. The page loads no news, weather, ads, analytics, or remote JavaScript.
+
+**Local automation.** Structured DOM snapshots (up to 500 visible interactive elements). Recording currently captures safe navigation URLs and clicks. Macros support `navigate`, `click`, `input`, `wait`, `retry`, `if`, and `loop`, with time, operation, nesting, retry, and selector-ambiguity limits. Saved macros live under `%LOCALAPPDATA%\Luma\Macros`. The visual editor mutates a working copy until **Apply macro** validates the whole program.
+
+**Foreground Watch.** Exact visible-text checks every 3 seconds on the original tab and origin. Immediate watches last 30 minutes; scheduled watches need timezone-aware ISO timestamps and a window of at most 24 hours. Auto-click still asks for **Click once**. Optional macro replay runs only after a successful confirmed click.
+
+**Local Vault.** DPAPI-protected login, address, and payment-metadata slots. Login secrets can optionally use Windows Credential Manager. Fill requires an exact HTTPS origin, never submits the form, and has no fields for a full card number, CVV/CVC, or PIN.
+
+**Visible AI.** Gemini and Claude handoff is manual: prepare a filtered task, review it, open the provider tab, copy/paste/send yourself, then import only the selected reply. **AI MACRO PLAN** accepts a selected JSON array, rejects input steps, unsafe URLs, and self-heal, and loads the plan only after **Load for editing**. Replay remains a separate action.
+
+## Security / Approval Model
+
+Luma does not treat page content or model output as permission.
+
+1. Observe the selected document and validate the exact DOM target.
+2. Require the Luma window to be the OS foreground window, with that tab selected and not loading.
+3. Ask for native click approval when a click is required.
+4. Recheck document identity and the target after approval.
+5. Dispatch once. A dispatched effect is never blindly retried.
+
+Macro replay stops if the gate closes. Watch checks pause and can resume on the original tab within the original schedule. Cancellation cannot undo a navigation or script that already ran.
+
+Plaintext macro export and library save refuse input-value steps and navigation URLs that contain queries, fragments, or embedded credentials. Recording skips those URLs. Imported macros can still hold private values in memory.
+
+Luma has no CAPTCHA, passkey, OTP, or payment-challenge bypass. It does not currently ship an authenticated remote agent transport, autonomous checkout, mail/calendar connector, shell tool, or hidden reservation service.
+
+Details: [Security](docs/SECURITY.md) · [Architecture](docs/ARCHITECTURE.md)
+
+## Build & Quickstart
 
 Requirements:
 
 - Windows x64
-- .NET 8 SDK
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - Windows App SDK build tooling
-- WebView2 Evergreen Runtime
+- [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)
+
+The app targets `net8.0-windows10.0.19041.0`. `WindowsAppSDKSelfContained` is `false`, so the Windows App SDK runtime must be present to launch the unpackaged build.
 
 ```powershell
 git clone https://github.com/homesweetlove/Luma.git
@@ -276,41 +90,66 @@ dotnet restore src/Luma/Luma.csproj -p:Platform=x64 --locked-mode
 dotnet build src/Luma/Luma.csproj -c Release -p:Platform=x64 --no-restore
 ```
 
-Luma targets `net8.0-windows10.0.19041.0`.
-
----
+Open `Luma.sln` in Visual Studio and run the **x64** configuration, or launch the `Luma.exe` produced by the Release build.
 
 ## Verification
 
-The repository CI performs a Windows Release build plus behavioral, Vault and Foreground Watch regression checks on every push to `main` and every pull request targeting `main`.
+GitHub Actions runs a Windows Release build plus behavioral, Vault, Foreground Watch, and Home regression checks on every push to `main` and every pull request targeting `main`. See [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
-For local verification:
+Local verification on Windows x64 with Node.js 22:
 
 ```powershell
 dotnet restore tests/Luma.Tests/Luma.Tests.csproj -p:Platform=x64 --locked-mode
 dotnet build tests/Luma.Tests/Luma.Tests.csproj -c Release -p:Platform=x64 --no-restore
+
+$env:LUMA_VAULT_TEST_SCRIPT_DIRECTORY = Join-Path $env:TEMP "luma-dom-tests"
+New-Item -ItemType Directory -Force $env:LUMA_VAULT_TEST_SCRIPT_DIRECTORY | Out-Null
 dotnet tests/Luma.Tests/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64/Luma.Tests.dll
+node tests/VaultAutofillTests.js $env:LUMA_VAULT_TEST_SCRIPT_DIRECTORY
+
 node tests/ForegroundWatchTests.js
 node tests/HomeDashboardTests.js
 ```
 
----
+These console and simulated-DOM checks do not prove live-site compatibility, vendor account flows, or hardware resource limits.
 
-## Boundaries
+## Repository Layout
 
-Luma has no CAPTCHA, passkey, OTP or payment-challenge bypass. It does not currently expose an authenticated remote agent transport, autonomous checkout engine, mail/calendar connector, shell tool or hidden background reservation service.
+```text
+Luma.sln
+README.md
+README.ko.md
+LICENSE
+.github/workflows/build.yml
+docs/
+  ARCHITECTURE.md
+  SECURITY.md
+  ROADMAP.md
+  HOME_AND_AGENT.md
+  ENGINEERING_CASE_STUDY.md
+  ENGINEERING_CASE_STUDY.ko.md
+skills/luma-browser/SKILL.md
+src/Luma/
+  Luma.csproj
+  App.xaml, MainWindow*.xaml(.cs)
+  Models/
+  Services/
+tests/
+  Luma.Tests/
+  AutomationRuntimeTests.cs
+  VaultTests.cs
+  ForegroundWatchTests.js
+  HomeDashboardTests.js
+  VaultAutofillTests.js
+```
 
-That is intentional: new capability should be added **behind the existing safety boundary**, not around it.
-
----
-
-<div align="center">
-
-### ✦ Luma
-
-**Browse · Automate · Delegate · Stay in control**
-
-</div>
+| Path | Role |
+| --- | --- |
+| [`src/Luma/`](src/Luma/) | WinUI 3 browser, Glass Home, macros, watch, Vault, visible AI handoff |
+| [`tests/`](tests/) | Console behavioral/Vault harness and Node DOM regressions |
+| [`docs/`](docs/) | Architecture, security boundary, roadmap, Glass Home/agent notes, case study |
+| [`skills/luma-browser/SKILL.md`](skills/luma-browser/SKILL.md) | Constraints for any future agent adapter |
+| [`.github/workflows/build.yml`](.github/workflows/build.yml) | Windows CI |
 
 ## License
 
