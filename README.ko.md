@@ -1,290 +1,96 @@
+<p align="center">
+  <a href="./README.md">English</a> |
+  <strong>한국어</strong> |
+  <a href="./README.ja.md">日本語</a> |
+  <a href="./README.zh-CN.md">简体中文</a> |
+  <a href="./README.es.md">Español</a> |
+  <a href="./README.de.md">Deutsch</a> |
+  <a href="./README.fr.md">Français</a>
+</p>
+
 <div align="center">
 
-# ✦ Luma
+# Luma
 
-### 내 브라우저. 내 공간. 필요한 만큼만 AI.
+**WinUI 3와 WebView2로 만든 Windows x64 브라우저입니다. 로컬 자동화는 포그라운드 확인과 사람의 승인 이후에만 실행하고, AI 작업은 보이는 Gemini 또는 Claude 탭으로 넘깁니다.**
 
-**몽글몽글한 글래스 홈, 로컬 자동화, 보이는 AI 작업 전달을 갖춘 가벼운 Windows 개인용 브라우저.**
+[![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white)](src/Luma/Luma.csproj)
+[![WinUI 3](https://img.shields.io/badge/WinUI%203-5C2D91?style=flat-square&logo=windows&logoColor=white)](src/Luma/Luma.csproj)
+[![WebView2](https://img.shields.io/badge/WebView2-0078D4?style=flat-square&logo=microsoftedge&logoColor=white)](src/Luma/Luma.csproj)
+[![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square&logo=windows&logoColor=white)](#빌드-및-빠른-시작)
+[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white)](src/Luma/Luma.csproj)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![Windows Build](https://img.shields.io/github/actions/workflow/status/homesweetlove/Luma/build.yml?branch=main&style=flat-square)](https://github.com/homesweetlove/Luma/actions/workflows/build.yml)
 
-<br />
-
-[![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#빌드)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](#기술-스택)
-[![WinUI 3](https://img.shields.io/badge/WinUI-3-5E5CE6?style=for-the-badge)](#기술-스택)
-[![WebView2](https://img.shields.io/badge/WebView2-Edge-0A84FF?style=for-the-badge&logo=microsoftedge&logoColor=white)](#기술-스택)
-
-[English](README.md) · [아키텍처](docs/ARCHITECTURE.md) · [보안](docs/SECURITY.md) · [로드맵](docs/ROADMAP.md) · [Glass Home & Agent](docs/HOME_AND_AGENT.md)
-
-<br />
-
-**평소에는 브라우저처럼 · 반복 작업만 자동화 · 마지막 통제권은 사람에게**
+[아키텍처](docs/ARCHITECTURE.md) · [보안](docs/SECURITY.md) · [로드맵](docs/ROADMAP.md) · [Glass Home & Agent](docs/HOME_AND_AGENT.md) · [사례 연구](docs/ENGINEERING_CASE_STUDY.md)
 
 </div>
 
----
-
 > [!NOTE]
-> **개발 프리뷰 — 현재는 소스코드 공개용입니다.** 서명된 Windows 설치 파일이나 정식 릴리스는 아직 없습니다. 아래 안내대로 Windows x64에서 직접 빌드할 수 있으며, 실사용 계정의 Vault·자동화 기능은 민감하지 않은 테스트 데이터로 먼저 확인해 주세요. 실제 기기 호환성과 8GB 환경 성능은 검증 중입니다.
+> **개발 프리뷰 — 소스만 공개합니다.** 서명된 설치 파일이나 안정 릴리스는 없습니다. 아래 명령으로 Windows x64에서 빌드하고, 자동화와 Vault는 먼저 민감하지 않은 데이터로 시험해 보세요. 실제 기기 호환성과 8 GB 성능은 아직 검증되지 않았습니다.
 
-## 브라우저가 먼저다
+Luma는 먼저 개인용 브라우저입니다. WebView2가 페이지를 호스팅하고, 로컬 매크로, Foreground Watch, 타입이 있는 Vault는 네이티브 검사 뒤에 있습니다. 외부 AI는 검토된, 눈에 보이는 전달로 남습니다. 모델 텍스트가 실행 권한이 되지는 않습니다.
 
-Luma는 AI 채팅 페이지에 브라우저 모양을 씌운 프로젝트가 아니다. **WinUI 3 + WebView2 기반 실제 개인용 브라우저** 위에 필요한 자동화만 얹는 방향이다.
-
-설계 목표는 **Intel Core i5 13세대 + RAM 8 GB** 정도의 Windows PC다. 대형 로컬 LLM을 상주시킬 필요가 없고 Chromium을 한 벌 더 번들하지 않는다.
-
-```text
-사용자
- │
- ▼
-Luma
- ├─ WebView2 브라우징
- ├─ Glass Home
- ├─ DOM Snapshot
- ├─ 의미 기반 Macro
- ├─ Foreground Watch
- ├─ Local Vault
- └─ Claude / Gemini 보이는 작업 전달
-```
-
----
-
-## 문제 해결 과정과 검증
-
-Luma의 중심은 기능 나열이 아니라 **저사양 Windows 브라우저에서 신뢰 경계를 유지하며 자동화를 제한하는 설계**입니다.
-
-- **문제:** 웹페이지의 DOM과 외부 AI의 출력은 실행 권한을 부여할 수 없는 데이터입니다.
-- **선택:** 허용된 매크로만 선택된 실제 전경 탭에서 실행하고, 클릭 승인 이후에도 문서·대상을 다시 검사합니다. 이미 전송된 클릭을 무작정 재시도하지 않습니다.
-- **대가:** 완전 무인 실행보다 사용자 통제와 실패 억제를 우선합니다. 외부 Codex/MCP 제어 서버, 이메일·예약 자동 대행은 아직 구현하지 않았습니다.
-- **검증 한계:** Windows CI·회귀 테스트 소스는 있으나, 8GB 실환경의 실측 성능이나 모든 실제 사이트 호환성을 입증하지는 않습니다.
-
-**[한국어 기술 사례 연구](docs/ENGINEERING_CASE_STUDY.ko.md)** · [English](docs/ENGINEERING_CASE_STUDY.md) · [보안과 한계](docs/SECURITY.md)
-
----
-
-## 🫧 Glass Home
-
-이제 새 탭을 열면 Google 빈 화면 대신 **Luma 자체 로컬 대시보드**가 열린다.
-
-방향은 화려한 네온이 아니라, 말 그대로 **몽글몽글한 유리 느낌**이다.
-
-- 반투명 글래스 카드
-- 둥근 모서리
-- 은은한 정적 그라데이션
-- 과하지 않은 blur / shadow
-- 짧은 등장 애니메이션
-- 다크 모드 및 `prefers-reduced-motion` 대응
-- 뉴스·날씨·광고·외부 스크립트 없음
-
-홈 주소는 `https://luma.local/home.html`이지만 네트워크 사이트가 아니라 WebView2가 로컬 폴더를 매핑한 내부 페이지다.
-
-| 위젯 | 기능 |
-|---|---|
-| ⭐ Favorites | 직접 추가/편집하는 자주 가는 사이트 |
-| ⚡ Quick Actions | 새 검색, 매크로 녹화, Watch, Vault, Agent 패널 |
-| 🕘 Recent | 로컬 SQLite 감사로그의 최근 사이트 origin |
-| 📝 Quick Note | Home origin에만 저장되는 간단 메모 |
-| ◉ Automation | 매크로/Watch 상태와 Stop 버튼 |
-| 🕒 Today | 인사말, 날짜, 시간 |
-
-포털처럼 이것저것 채우는 홈이 아니라 **Luma에서 바로 다음 작업을 시작하는 홈**으로 잡았다.
-
----
-
-## 지금 되는 것
-
-<table>
-<tr><td width="50%" valign="top">
-
-### 🌐 브라우징
-
-- WebView2 영구 프로필
-- 여러 탭
-- 주소/검색창
-- 뒤로 / 앞으로 / 새로고침 / 홈
-- 팝업을 새 탭으로 열기
-- 비활성 탭 메모리 절약
-
-</td><td width="50%" valign="top">
-
-### ⚙️ 로컬 자동화
-
-- 구조화된 DOM Snapshot
-- 클릭/탐색 기록
-- 검증된 JSON Macro
-- `navigate`, `click`, `input`, `wait`
-- `retry`, `if`, `loop`
-- 취소 / 시간 / 작업 수 제한
-
-</td></tr>
-<tr><td valign="top">
-
-### 👁 Foreground Watch
-
-- 정확한 표시 텍스트 감시
-- 3초 주기 확인
-- 감시 시간 제한
-- 원래 탭/origin 고정
-- 확인 후 클릭
-- 성공 후 Macro Replay 선택
-
-</td><td valign="top">
-
-### 🔐 로컬 개인정보 보호
-
-- DPAPI 기반 타입 Vault
-- 로그인 비밀값은 Windows Credential Manager 선택 가능
-- 안전한 로컬 폼 채우기
-- SQLite 감사로그
-- 전체 카드번호/CVV/PIN 필드 자체가 없음
-
-</td></tr>
-</table>
-
----
-
-> **매크로 개인정보 보호:** 쿼리·프래그먼트·URL 사용자정보가 들어간 이동 주소는 자동 녹화하지 않습니다. 평문 JSON 내보내기와 로컬 저장은 입력값이 들어간 단계(중첩 포함) 또는 위험 주소를 거부합니다. 이전에 저장한 파일과 가져온 매크로의 메모리 내 데이터는 자동 삭제되지 않습니다. [보안 문서](docs/SECURITY.md)를 참고하세요.
-
-## 이름별 매크로 · 시각적 편집 · AI 계획
-
-- **Saved macros:** Agent 패널의 **Saved macros**에서 현재 매크로에 이름을 붙여 저장하거나 불러올 수 있습니다. 저장 위치는 `%LOCALAPPDATA%\Luma\Macros`이며 클라우드 동기화·암호화는 없습니다. 입력값이나 위험한 URL은 평문 파일로 저장되지 않습니다.
-- **Visual editor:** **Visual editor**에서 단계 추가·삭제·순서 변경, CSS 선택자·조건·시간 수정, `if`/`else`·`loop`·`retry` 중첩 단계를 시각적으로 편집합니다. **Apply macro**를 누르기 전까지 기존 매크로는 변경되지 않으며 전체 검증에 실패하면 적용하지 않습니다.
-- **AI MACRO PLAN:** 자연어로 작업을 입력하고 Gemini 또는 Claude를 선택합니다. 개인정보를 제한한 요청을 확인한 다음 해당 서비스 탭에서 직접 전송합니다. AI가 응답한 **JSON 부분만 선택**하고 **Review selected AI plan**을 누르면 Luma가 검증·미리보기를 보여줍니다. **Load for editing**을 승인해야 매크로로 불러오며, **Replay는 별도 버튼**입니다.
-
-이는 사용자가 확인하는 **수동 AI 계획 연동**입니다. 자동 AI API 연결이나 완전 무인 브라우저는 아닙니다. AI 계획에서 입력 단계·민감 URL·임의 명령·자동 self-heal은 거부하며, 실제 CSS 선택자는 편집기에서 다시 검토해야 합니다. 현재는 서명된 Windows 설치 파일이 없는 개발 프리뷰입니다.
-
-## 사람 중심 자동화
-
-Luma에서는 **AI가 원한다고 권한이 생기지 않는다.**
-
-```text
-페이지 관찰
-  ↓
-정확한 DOM 대상 검증
-  ↓
-현재 선택된 포그라운드 탭인지 확인
-  ↓
-필요한 클릭은 사용자 승인
-  ↓
-문서와 대상 다시 검증
-  ↓
-한 번만 실행
-```
-
-Macro Runtime은 전체 실행 시간, 작업 수, 중첩, 재시도, selector 중복을 제한한다. 민감 필드는 거부하고, 이미 보낸 효과를 무작정 다시 실행하지 않는다.
-
----
-
-## 🤖 ego-lite에서 참고한 부분: 작은 Agent API
-
-Luma가 ego-lite처럼 완전자율 Agent Browser가 될 필요는 없다. 대신 **좋은 부분인 작은 browser primitive + 묶음 실행 개념**은 가져올 가치가 있다.
-
-그래서 `AgentBrowserFacade` 기반을 추가했다.
-
-```text
-SnapshotAsync()
-NavigateAsync(url)
-ClickAsync(selector)
-FillAsync(selector, value)
-WaitAsync(selector, condition)
-ExecuteBatchAsync(steps)
-```
-
-핵심은 여러 번
-
-```text
-snapshot → AI → click → snapshot → AI → input ...
-```
-
-왕복하기보다, 검증 가능한 작은 프로그램 하나로 묶을 수 있게 만드는 것이다.
-
-단, **현재는 내부 통합 레이어다.** localhost HTTP 서버나 MCP 원격제어 포트를 자동으로 열지 않는다. 즉 facade가 생겼다고 Codex/Claude가 몰래 Luma를 제어할 수 있는 구조가 된 것은 아니다.
-
-앞으로 연결하더라도 기존의 foreground gate, DOM 검증, 클릭 승인, 취소 규칙을 그대로 통과해야 한다.
-
-자세한 내용은 [`skills/luma-browser/SKILL.md`](skills/luma-browser/SKILL.md)와 [Glass Home & Agent](docs/HOME_AND_AGENT.md)를 참고.
-
----
-
-## Claude / Gemini는 보이게 넘긴다
-
-현재 AI handoff는 일부러 눈에 보인다.
-
-```text
-작업 입력
-   ↓
-민감정보 방어 처리
-   ↓
-사용자 검토
-   ↓
-Claude / Gemini 탭 열기
-   ↓
-직접 붙여넣고 전송
-   ↓
-선택한 답변만 untrusted text로 읽기
-```
-
-브라우저 쿠키, Vault 내용, 숨은 페이지 문맥이나 전체 대화를 자동으로 AI에게 붙이지 않는다.
-
----
-
-## Local Vault
-
-지원 슬롯:
-
-- **Login** — 정확한 HTTPS origin, username, 보호된 password
-- **Address** — 이름, 주소, 지역, 우편번호, 이메일, 전화번호
-- **Payment metadata** — 브랜드, 끝 4자리, 명의자, 유효기간만
-
-전체 카드번호, CVV/CVC, PIN은 애초에 저장 필드가 없다. Fill은 제출하지 않으며 결제 인증은 사람이 직접 한다.
-
----
-
-## 구조
+## 아키텍처
 
 ```mermaid
 flowchart LR
-    U[사용자] --> UI[WinUI 3 Shell]
-    UI --> H[Glass Home]
-    UI --> W[WebView2]
-    W --> S[Snapshot]
-    W --> M[MacroRuntime]
-    W --> F[Foreground Watch]
-    M --> G[Foreground + Document Gate]
-    F --> G
-    G --> A[Approval]
-    A --> W
-    UI --> V[DPAPI / Credential Manager Vault]
-    UI --> D[SQLite Audit]
-    X[향후 Codex / Claude / MCP Adapter] --> B[AgentBrowserFacade]
-    B --> M
-    B --> S
+    UI["Browser UI<br/>WinUI 3 + WebView2"] --> Engine["Local Automation Engine"]
+    Engine --> Gate["Approval Gate"]
+    Gate --> Handoff["AI Task Handoff"]
 ```
 
----
+| 단계 | 실제로 실행되는 것 |
+| --- | --- |
+| Browser UI | 네이티브 WinUI 3 셸, 탭, `https://luma.local/home.html`의 Glass Home, 영구 WebView2 프로필 |
+| Local Automation Engine | DOM 스냅샷, 클릭/탐색 기록, 검증된 JSON 매크로, 시각적 편집기, 이름 있는 로컬 라이브러리, Foreground Watch |
+| Approval Gate | OS 포그라운드 창, 선택된 탭, 문서 식별, 네이티브 클릭 확인, 전달 전 재검사 |
+| AI Task Handoff | 개인정보 필터가 적용된 프롬프트, 네이티브 검토, 보이는 Gemini/Claude 탭, 수동 붙여넣기/전송, 선택한 답변은 신뢰할 수 없는 텍스트로 취급 |
 
-## 기술 스택
+`AgentBrowserFacade`는 향후 어댑터를 위한 내부 구성 표면입니다. localhost, MCP 또는 다른 원격 제어 엔드포인트를 열지 않습니다.
 
-| 영역 | 기술 |
-|---|---|
-| UI | WinUI 3 / Windows App SDK |
-| Runtime | .NET 8 |
-| Browser | Microsoft Edge WebView2 |
-| Local DB | SQLite |
-| Secret | Windows DPAPI / Credential Manager |
-| Automation | DOM JavaScript bridge + bounded C# runtime |
-| CI | GitHub Actions `windows-latest` |
-| DOM 회귀 테스트 | Node.js 22 |
+## 주요 기능
 
----
+**브라우징.** 여러 탭, 주소/검색창, 뒤로/앞으로/새로고침/홈, 팝업을 탭으로 처리, 비활성 탭 메모리의 최선 노력 절감. 시작 후 새 탭과 Home은 로컬 Glass Home 대시보드를 엽니다. 검색은 계속 Google을 사용합니다.
 
-## 빌드
+**Glass Home.** 즐겨찾기, 빠른 작업, SQLite 감사 로그의 최근 origin, 로컬 메모, 자동화 상태, 시계를 위한 로컬 위젯. 이 페이지는 뉴스, 날씨, 광고, 분석, 원격 JavaScript를 불러오지 않습니다.
 
-필요 환경:
+**로컬 자동화.** 구조화된 DOM 스냅샷(보이는 대화형 요소 최대 500개). 기록은 현재 안전한 탐색 URL과 클릭을 캡처합니다. 매크로는 `navigate`, `click`, `input`, `wait`, `retry`, `if`, `loop`를 지원하며, 시간, 작업, 중첩, 재시도, 선택자 모호성 한도가 있습니다. 저장된 매크로는 `%LOCALAPPDATA%\Luma\Macros` 아래에 있습니다. 시각적 편집기는 **Apply macro**가 전체 프로그램을 검증할 때까지 작업 복사본만 변경합니다.
+
+**Foreground Watch.** 원래 탭과 origin에서 3초마다 정확한 표시 텍스트를 확인합니다. 즉시 감시는 30분 동안 유지되고, 예약 감시는 시간대가 있는 ISO 타임스탬프와 최대 24시간 창이 필요합니다. 자동 클릭도 **Click once**를 요청합니다. 선택적 매크로 재생은 확인된 클릭이 성공한 뒤에만 실행됩니다.
+
+**Local Vault.** DPAPI로 보호되는 로그인, 주소, 결제 메타데이터 슬롯. 로그인 비밀값은 선택적으로 Windows Credential Manager를 사용할 수 있습니다. 채우기는 정확한 HTTPS origin을 요구하고, 폼을 제출하지 않으며, 전체 카드 번호, CVV/CVC, PIN 필드가 없습니다.
+
+**보이는 AI.** Gemini와 Claude 전달은 수동입니다. 필터된 작업을 준비하고, 검토하고, 제공자 탭을 열고, 직접 복사/붙여넣기/전송한 뒤, 선택한 답변만 가져옵니다. **AI MACRO PLAN**은 선택된 JSON 배열을 받고, 입력 단계, 안전하지 않은 URL, self-heal을 거부하며, **Load for editing** 이후에만 계획을 불러옵니다. 재생은 별도의 동작으로 남습니다.
+
+## 보안 / 승인 모델
+
+Luma는 페이지 내용이나 모델 출력을 권한으로 취급하지 않습니다.
+
+1. 선택된 문서를 관찰하고 정확한 DOM 대상을 검증합니다.
+2. Luma 창이 OS 포그라운드 창이고, 해당 탭이 선택되어 있으며 로딩 중이 아니어야 합니다.
+3. 클릭이 필요하면 네이티브 클릭 승인을 요청합니다.
+4. 승인 후 문서 식별과 대상을 다시 검사합니다.
+5. 한 번만 전달합니다. 이미 전달된 효과는 맹목적으로 재시도하지 않습니다.
+
+게이트가 닫히면 매크로 재생이 중지됩니다. Watch 확인은 일시 중지되며 원래 일정 안에서 원래 탭에서 재개할 수 있습니다. 취소는 이미 실행된 탐색이나 스크립트를 되돌릴 수 없습니다.
+
+평문 매크로 내보내기와 라이브러리 저장은 입력값 단계와, 쿼리·프래그먼트·포함된 자격 증명이 있는 탐색 URL을 거부합니다. 기록은 그런 URL을 건너뜁니다. 가져온 매크로는 여전히 메모리에 비공개 값을 둘 수 있습니다.
+
+Luma에는 CAPTCHA, 패스키, OTP, 결제 인증 우회가 없습니다. 현재 인증된 원격 에이전트 전송, 자율 결제, 메일/캘린더 커넥터, 셸 도구, 숨겨진 예약 서비스를 제공하지 않습니다.
+
+자세한 내용: [보안](docs/SECURITY.md) · [아키텍처](docs/ARCHITECTURE.md)
+
+## 빌드 및 빠른 시작
+
+요구 사항:
 
 - Windows x64
-- .NET 8 SDK
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - Windows App SDK 빌드 도구
-- WebView2 Evergreen Runtime
+- [WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)
+
+앱 대상은 `net8.0-windows10.0.19041.0`입니다. `WindowsAppSDKSelfContained`는 `false`이므로, 패키지되지 않은 빌드를 실행하려면 Windows App SDK 런타임이 있어야 합니다.
 
 ```powershell
 git clone https://github.com/homesweetlove/Luma.git
@@ -294,48 +100,72 @@ dotnet restore src/Luma/Luma.csproj -p:Platform=x64 --locked-mode
 dotnet build src/Luma/Luma.csproj -c Release -p:Platform=x64 --no-restore
 ```
 
-타깃은 `net8.0-windows10.0.19041.0`이다.
-
----
+Visual Studio에서 `Luma.sln`을 열고 **x64** 구성으로 실행하거나, Release 빌드가 만든 `Luma.exe`를 실행하세요.
 
 ## 검증
 
-`main` push와 `main` 대상 PR마다 GitHub Actions에서 Windows Release 빌드와 behavioral/Vault/Foreground Watch 회귀 테스트를 실행한다.
+GitHub Actions는 `main`에 대한 모든 푸시와 `main`을 대상으로 하는 모든 풀 리퀘스트에서 Windows Release 빌드와 behavioral, Vault, Foreground Watch, Home 회귀 검사를 실행합니다. [`.github/workflows/build.yml`](.github/workflows/build.yml)을 참고하세요.
 
-로컬에서는:
+Node.js 22가 있는 Windows x64에서의 로컬 검증:
 
 ```powershell
 dotnet restore tests/Luma.Tests/Luma.Tests.csproj -p:Platform=x64 --locked-mode
 dotnet build tests/Luma.Tests/Luma.Tests.csproj -c Release -p:Platform=x64 --no-restore
+
+$env:LUMA_VAULT_TEST_SCRIPT_DIRECTORY = Join-Path $env:TEMP "luma-dom-tests"
+New-Item -ItemType Directory -Force $env:LUMA_VAULT_TEST_SCRIPT_DIRECTORY | Out-Null
 dotnet tests/Luma.Tests/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64/Luma.Tests.dll
+node tests/VaultAutofillTests.js $env:LUMA_VAULT_TEST_SCRIPT_DIRECTORY
+
 node tests/ForegroundWatchTests.js
 node tests/HomeDashboardTests.js
 ```
 
----
+이러한 콘솔 및 시뮬레이션 DOM 검사는 실제 사이트 호환성, 벤더 계정 흐름, 하드웨어 자원 한도를 입증하지 않습니다.
 
-## 아직 안 하는 것
+## 저장소 구조
 
-- CAPTCHA 우회
-- OTP / Passkey 우회
-- 결제 인증 자동화
-- 인증 없는 localhost 원격제어 API
-- 완전 자율 checkout
-- 숨겨진 백그라운드 예약 봇
-- 상주 대형 로컬 LLM
+```text
+Luma.sln
+README.md
+README.ko.md
+README.ja.md
+README.zh-CN.md
+README.es.md
+README.de.md
+README.fr.md
+LICENSE
+.github/workflows/build.yml
+docs/
+  ARCHITECTURE.md
+  SECURITY.md
+  ROADMAP.md
+  HOME_AND_AGENT.md
+  ENGINEERING_CASE_STUDY.md
+  ENGINEERING_CASE_STUDY.ko.md
+skills/luma-browser/SKILL.md
+src/Luma/
+  Luma.csproj
+  App.xaml, MainWindow*.xaml(.cs)
+  Models/
+  Services/
+tests/
+  Luma.Tests/
+  AutomationRuntimeTests.cs
+  VaultTests.cs
+  ForegroundWatchTests.js
+  HomeDashboardTests.js
+  VaultAutofillTests.js
+```
 
-기능을 추가하더라도 기존 안전 경계를 **우회하지 않고 그 안쪽에 추가**하는 게 Luma 방향이다.
-
----
-
-<div align="center">
-
-### ✦ Luma
-
-**Browse · Automate · Delegate · Stay in control**
-
-</div>
+| 경로 | 역할 |
+| --- | --- |
+| [`src/Luma/`](src/Luma/) | WinUI 3 브라우저, Glass Home, 매크로, watch, Vault, 보이는 AI 전달 |
+| [`tests/`](tests/) | 콘솔 behavioral/Vault 하네스와 Node DOM 회귀 |
+| [`docs/`](docs/) | 아키텍처, 보안 경계, 로드맵, Glass Home/에이전트 노트, 사례 연구 |
+| [`skills/luma-browser/SKILL.md`](skills/luma-browser/SKILL.md) | 향후 에이전트 어댑터를 위한 제약 |
+| [`.github/workflows/build.yml`](.github/workflows/build.yml) | Windows CI |
 
 ## 라이선스
 
-직접 작성한 소스 코드는 [MIT 라이선스](LICENSE)로 공개합니다. 타사 라이브러리와 의존성에는 각각의 라이선스가 적용됩니다.
+프로젝트가 작성한 소스 코드는 [MIT License](LICENSE)로 제공됩니다. 서드파티 의존성은 각자의 라이선스 조건을 유지합니다.
